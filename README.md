@@ -1,4 +1,4 @@
-# AI Log and Error Explainer
+# Log and Error Explainer using Amazon Bedrock - a complete serverless architecture
 
 Paste a log line, stack trace or error message and get a plain-English explanation: **what it means, likely causes, how to fix it, and how to prevent it**. Built as a fully serverless app on AWS with Amazon Bedrock.
 
@@ -10,13 +10,13 @@ Paste a log line, stack trace or error message and get a plain-English explanati
 
 ## Why I built it
 
-As a cloud support engineer, a lot of my time went into reading cryptic errors from AWS, Azure, Kubernetes, Terraform, Linux and Windows, then translating them for colleagues and customers. This project uses generative AI to do that first-pass triage instantly. It also gave me hands-on practice with Amazon Bedrock alongside my AWS AI Practitioner studies.
+As an Infrastructure and Application Support Engineer, I spend a lot of my time reading errors in Windows Event Viewer, CloudWatch logs and application-generated logs, then understanding them and working on a resolution. This project uses generative AI to do that first-pass triage instantly. It also gave me hands-on practice with Amazon Bedrock alongside my AWS AI Practitioner studies.
 
 ## Screenshots
 
-| Explaining a real error | Rejecting off-topic input |
-|---|---|
-| ![Explanation example](docs/screenshots/demo-explanation.png) | ![Off-topic example](docs/screenshots/demo-not-a-log.png) |
+| Explaining a real error | Rejecting off-topic input | No input entered |
+|---|---|---|
+| ![Explanation example](docs/screenshots/demo-explanation.png) | ![Off-topic example](docs/screenshots/demo-not-a-log.png) | ![No input example](docs/screenshots/demo-no-entry.png) |
 
 ## Tech stack
 
@@ -36,11 +36,12 @@ Region: **ap-southeast-2 (Sydney)**
 ![Request flow diagram](docs/request-flow.png)
 
 1. The browser loads `index.html` from Amplify.
-2. When the user clicks **Explain**, the browser sends a CORS preflight (`OPTIONS`) to API Gateway, which only allows the Amplify domain.
-3. The browser sends `POST /explain` with `{"log": "..."}`. API Gateway rate-limits it and invokes Lambda.
-4. Lambda validates the input (not empty, max 8,000 characters), wraps it in `<log>` tags with a strict system prompt and calls Bedrock's **Converse API**.
-5. Nova Lite returns either a structured explanation or `NOT_A_LOG`, which Lambda replaces with a fixed, friendly message.
-6. The page displays the answer as plain text.
+2. If the user clicks **Explain** with an empty box, the page shows *"Please paste a log or error message first."* straight away, without calling the API. As a backup, Lambda also rejects empty input with a `400` response and the message *"Please paste a log or error message."*
+3. When there is input, the browser sends a CORS preflight (`OPTIONS`) to API Gateway, which only allows the Amplify domain.
+4. The browser sends `POST /explain` with `{"log": "..."}`. API Gateway rate-limits it and invokes Lambda.
+5. Lambda validates the input (not empty, max 8,000 characters), wraps it in `<log>` tags with a strict system prompt and calls Bedrock's **Converse API**.
+6. Nova Lite returns either a structured explanation or `NOT_A_LOG`, which Lambda replaces with a fixed, friendly message.
+7. The page displays the answer as plain text.
 
 ## Features
 
